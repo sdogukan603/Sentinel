@@ -1,4 +1,4 @@
-
+using Sentinel.Core.Enums;
 using System.Collections.Concurrent;
 using Sentinel.Core.Entities;
 using Sentinel.Core.Interfaces;
@@ -51,5 +51,34 @@ public sealed class InMemoryJobRepository : IJobRepository
         {
             return operation(job);
         }
+    }
+
+    public Job? TryClaimNextPendingJob()
+    {
+        var candidates = _jobs.Values
+            .OrderBy(Job => Job.CreatedAtUtc)
+            .ThenBy(Job => Job.Id)
+            .ToArray();
+
+        foreach (var job in candidates)
+        {
+            if (!Monitor.TryEnter(job))
+                continue;
+
+            try
+            {
+                if (job.Status != JobStatus.Pending)
+                    continue;
+
+                job.Start();
+                return job;
+            }
+
+            finally
+            {
+                Monitor.Exit(job);
+            }
+        }
+        return null;
     }
 }

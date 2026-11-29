@@ -31,6 +31,13 @@ public sealed class JobService
         return _repository.GetAll();
     }
 
+    // YENÝ EKLENEN METOD
+    public Job? TryClaimNextPendingJob()
+    {
+        return _repository?.TryClaimNextPendingJob();
+    }
+
+
     public JobOperationResult Start(Guid id)
     {
         return _repository.TryExecute(id, job =>
@@ -54,6 +61,20 @@ public sealed class JobService
             return Success(job);
         });
     }
+
+
+    public JobOperationResult Fail(Guid id)
+    {
+        return _repository.TryExecute(id, job =>
+        {
+            if (job.Status != JobStatus.Running)
+                return InvalidState();
+
+            job.Fail();
+            return Success(job);
+        });
+    }
+
 
     public JobOperationResult Cancel(Guid id)
     {

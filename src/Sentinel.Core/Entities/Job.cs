@@ -16,17 +16,9 @@ public sealed class Job
         Name = string.Empty;
     }
 
+
     public Job(string name)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException(
-                "Job name cannot be empty.", nameof(name));
-
-        Id = Guid.NewGuid();
-        Name = name.Trim();
-        Status = JobStatus.Pending;
-        CreatedAtUtc = DateTime.UtcNow;
-
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentException(
@@ -42,7 +34,13 @@ public sealed class Job
                 "Job name cannot exceed 200 characters.",
                 nameof(name));
         }
+
+        Id = Guid.NewGuid();
+        Name = name;
+        Status = JobStatus.Pending;
+        CreatedAtUtc = DateTime.UtcNow;
     }
+
 
     public void Start()
     {

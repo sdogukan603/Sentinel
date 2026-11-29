@@ -79,4 +79,39 @@ public sealed class PostgresJobRepository : IJobRepository
 
         return result;
     }
+
+
+    public Job? TryClaimNextPendingJob()
+    {
+        using var transaction = _context.Database.BeginTransaction(
+            IsolationLevel.ReadCommitted);
+
+        var job = _context.Jobs
+            .FromSqlRaw("""
+            SELECT *
+            FROM jobs
+            WHERE status = 'Pending'
+            ORDER BY created_at_utc, id
+            LIMIT 1
+            FOR UPDATE SKIP LOCKED
+            """)
+            .AsTracking()
+            .AsEnumerable()
+            .FirstOrDefault();
+
+        if (job is null)
+        {
+            transaction.Commit();
+            return null;
+        }
+
+        job.Start();
+
+        _context.SaveChanges();
+        transaction.Commit();
+
+        return job;
+    }
+
+
 }

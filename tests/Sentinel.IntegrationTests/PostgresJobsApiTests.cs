@@ -10,6 +10,7 @@ using Xunit;
 
 namespace Sentinel.IntegrationTests;
 
+[Collection("PostgreSQL")]
 public sealed class PostgresJobsApiTests
 {
     [Fact]
